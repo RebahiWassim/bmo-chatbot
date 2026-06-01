@@ -6,6 +6,7 @@ const moodAnimations: Record<BMOMood, string> = {
   happy: 'bmo-happy',
   sad: 'bmo-sad',
   excited: 'bmo-excited',
+  angry: 'bmo-angry',
 };
 
 export const getAnimationClass = (mood: BMOMood): string => {
@@ -19,6 +20,7 @@ export const getMoodMessage = (mood: BMOMood): string => {
     happy: 'Wheee! This is fun!',
     sad: 'BMO is sad...',
     excited: 'Oh my glob! That is exciting!',
+    angry: 'BMO is angry!',
   };
   return messages[mood];
 };

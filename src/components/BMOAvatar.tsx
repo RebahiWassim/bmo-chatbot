@@ -2,162 +2,473 @@ import { useEffect, useRef } from 'react';
 import anime from 'animejs';
 import { useBMOStore } from '../state/bmoStore';
 
+import idleFace from '../assets/idle.png';
+import happyFace from '../assets/happy.png';
+import angryFace from '../assets/angry.png';
+import excitedFace from '../assets/excited.png';
+import speakFace from '../assets/speak.png';
+
 const BMOAvatar = () => {
-  const { mood, hologramActive, triggerHologram } = useBMOStore();
-  const eyeLeftRef = useRef<SVGCircleElement>(null);
-  const eyeRightRef = useRef<SVGCircleElement>(null);
+  const { mood, hologramActive, isListening, isSpeaking, triggerHologram } = useBMOStore();
   const bodyRef = useRef<SVGGElement>(null);
-  const mouthInnerRef = useRef<SVGPathElement>(null);
+  const leftArmRef = useRef<SVGGElement>(null);
+  const rightArmRef = useRef<SVGGElement>(null);
+  const leftLegRef = useRef<SVGGElement>(null);
+  const rightLegRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
+    // Clean up previous animations
+    anime.remove(bodyRef.current);
+    anime.remove(leftArmRef.current);
+    anime.remove(rightArmRef.current);
+    anime.remove(leftLegRef.current);
+    anime.remove(rightLegRef.current);
+
     if (mood === 'bored') {
       triggerHologram(true);
-      anime({ targets: bodyRef.current, translateY: [0, 5, 0], duration: 800, loop: true, easing: 'easeInOutQuad' });
-      if (mouthInnerRef.current) {
-        anime({
-          targets: mouthInnerRef.current,
-          d: [
-            'M 262 215 Q 332 228 402 215 Q 332 248 262 215',
-            'M 262 215 Q 332 222 402 215 Q 332 236 262 215',
-            'M 262 215 Q 332 228 402 215 Q 332 248 262 215',
-          ],
-          duration: 600,
-          loop: true,
-          easing: 'easeInOutQuad',
-        });
-      }
+      anime({
+        targets: bodyRef.current,
+        translateY: [0, 2, 0],
+        duration: 1500,
+        loop: true,
+        easing: 'easeInOutQuad',
+      });
     } else if (mood === 'happy') {
       triggerHologram(false);
-      anime({ targets: [eyeLeftRef.current, eyeRightRef.current], r: [11, 16, 11], duration: 300, loop: 2, easing: 'easeInOutQuad' });
-      anime({ targets: bodyRef.current, translateY: [0, -8, 0], duration: 400, loop: 2, easing: 'easeInOutQuad' });
-      if (mouthInnerRef.current) {
+      anime({
+        targets: bodyRef.current,
+        translateY: [0, -8, 0],
+        duration: 400,
+        loop: 2,
+        easing: 'easeInOutQuad',
+      });
+      if (leftArmRef.current && rightArmRef.current) {
         anime({
-          targets: mouthInnerRef.current,
-          d: 'M 254 218 Q 332 252 410 218 Q 332 260 254 218',
-          duration: 200,
-          easing: 'easeOutQuad',
+          targets: leftArmRef.current,
+          rotate: [0, -25, 0, -25, 0],
+          duration: 500,
+          loop: 2,
+          easing: 'easeInOutQuad',
+        });
+        anime({
+          targets: rightArmRef.current,
+          rotate: [0, 25, 0, 25, 0],
+          duration: 500,
+          loop: 2,
+          easing: 'easeInOutQuad',
         });
       }
     } else if (mood === 'excited') {
       triggerHologram(false);
-      anime({ targets: bodyRef.current, scaleX: [1, 1.05, 1, 1.05, 1], scaleY: [1, 0.95, 1, 0.95, 1], duration: 600, loop: 2, easing: 'easeInOutQuad' });
-    } else if (mood === 'sad') {
-      triggerHologram(false);
-      anime({ targets: [eyeLeftRef.current, eyeRightRef.current], r: [11, 7, 11], duration: 500, loop: 1, easing: 'easeInOutQuad' });
-      if (mouthInnerRef.current) {
+      anime({
+        targets: bodyRef.current,
+        translateY: [0, -12, 0, -12, 0],
+        duration: 600,
+        loop: 2,
+        easing: 'easeInOutQuad',
+      });
+      if (leftArmRef.current && rightArmRef.current) {
         anime({
-          targets: mouthInnerRef.current,
-          d: 'M 270 222 Q 332 232 394 222 Q 344 236 332 238 Q 320 236 270 222',
-          duration: 300,
-          easing: 'easeOutQuad',
+          targets: leftArmRef.current,
+          rotate: [0, -40, 0, -40, 0],
+          duration: 400,
+          loop: 2,
+          easing: 'easeInOutQuad',
+        });
+        anime({
+          targets: rightArmRef.current,
+          rotate: [0, 40, 0, 40, 0],
+          duration: 400,
+          loop: 2,
+          easing: 'easeInOutQuad',
         });
       }
-    } else {
+    } else if (mood === 'sad') {
       triggerHologram(false);
-      anime.remove(bodyRef.current);
-      anime.remove(eyeLeftRef.current);
-      anime.remove(eyeRightRef.current);
+      anime({
+        targets: bodyRef.current,
+        translateY: [0, 4, 0],
+        duration: 1000,
+        loop: true,
+        easing: 'easeInOutQuad',
+      });
+    } else if (mood === 'angry') {
+      triggerHologram(false);
+      anime({
+        targets: bodyRef.current,
+        translateX: [0, -3, 3, -3, 3, 0],
+        duration: 250,
+        loop: true,
+        easing: 'linear',
+      });
+    } else {
+      // IDLE
+      triggerHologram(false);
     }
   }, [mood, triggerHologram]);
 
+  const getFaceImage = () => {
+    if (isSpeaking) return speakFace;
+    switch (mood) {
+      case 'happy':
+        return happyFace;
+      case 'excited':
+        return excitedFace;
+      case 'sad':
+      case 'angry':
+        return angryFace;
+      case 'bored':
+      case 'idle':
+      default:
+        return idleFace;
+    }
+  };
+
   return (
     <div className="bmo-avatar-container">
-      <svg width="560" viewBox="0 0 680 520" className="bmo-svg" xmlns="http://www.w3.org/2000/svg">
+      <svg
+        width="420"
+        viewBox="0 0 500 580"
+        className="bmo-svg"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          {/* Shadow filter */}
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#000" floodOpacity="0.15" />
+          </filter>
+          {/* High-fidelity Neon Glow for CRT screen */}
+          <filter id="screenNeonGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="7" result="blur" />
+            <feComponentTransfer in="blur" result="brightGlow">
+              <feFuncA type="linear" slope="1.5" />
+            </feComponentTransfer>
+            <feMerge>
+              <feMergeNode in="brightGlow" />
+              <feMergeNode in="brightGlow" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          {/* CRT scanline pattern */}
+          <pattern id="scanlinesPattern" width="4" height="4" patternUnits="userSpaceOnUse">
+            <rect width="4" height="1.8" fill="#0d3530" fillOpacity="0.16" />
+          </pattern>
+          {/* 3D body gradient for front face */}
+          <linearGradient id="bodyFrontGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#5bd6c2" />
+            <stop offset="30%" stopColor="#4ecdc4" />
+            <stop offset="100%" stopColor="#3fb8af" />
+          </linearGradient>
+          {/* 3D body gradient for right side face */}
+          <linearGradient id="bodySideGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#3fb8af" />
+            <stop offset="100%" stopColor="#2a9d8f" />
+          </linearGradient>
+          {/* Top face gradient */}
+          <linearGradient id="bodyTopGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="#5bd6c2" />
+            <stop offset="100%" stopColor="#72e8d4" />
+          </linearGradient>
+          {/* Screen gradient - glowing bright cyan */}
+          <linearGradient id="screenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#a2ffea" />
+            <stop offset="100%" stopColor="#76fbdc" />
+          </linearGradient>
+          {/* Rounded clip-path for screen image */}
+          <clipPath id="screenClip">
+            <rect x="138" y="110" width="178" height="150" rx="10" />
+          </clipPath>
+        </defs>
 
-        {/* Background */}
-        <rect width="680" height="520" fill="#F2BC7A" />
+        {/* ====== SHADOW ON GROUND ====== */}
+        <ellipse cx="240" cy="555" rx="120" ry="14" fill="rgba(0,0,0,0.12)" />
 
-        {/* Shadow under feet */}
-        <ellipse cx="340" cy="475" rx="105" ry="16" fill="rgba(0,0,0,0.13)" />
+        {/* ====== RIGHT ARM (behind body) ====== */}
+        <g ref={leftArmRef} style={{ transformOrigin: '110px 250px' }}>
+          <path
+            d="M 115 257 Q 85 300 75 360 Q 68 390 80 400"
+            fill="none"
+            stroke="#7eb8b0"
+            strokeWidth="14"
+            strokeLinecap="round"
+          />
+          <ellipse cx="82" cy="403" rx="14" ry="12" fill="#7eb8b0" stroke="#4a8a82" strokeWidth="2" />
+        </g>
 
-        {/* Left leg */}
-        <rect x="264" y="355" width="32" height="105" rx="16" fill="#6B9C9A" stroke="#1A1A1A" strokeWidth="2" />
-        <path d="M248 455 Q260 448 278 452 Q296 456 296 462 Q296 472 280 474 Q262 476 248 468 Z"
-          fill="#5A8C89" stroke="#1A1A1A" strokeWidth="2" />
-
-        {/* Right leg */}
-        <rect x="384" y="355" width="32" height="105" rx="16" fill="#6B9C9A" stroke="#1A1A1A" strokeWidth="2" />
-        <path d="M384 455 Q384 462 402 468 Q418 474 432 468 Q432 456 416 452 Q400 448 384 455 Z"
-          fill="#5A8C89" stroke="#1A1A1A" strokeWidth="2" />
-
-        {/* Animated body group */}
+        {/* ====== FULL CHARACTER GROUP (animated) ====== */}
         <g ref={bodyRef}>
 
-          {/* 3D top face */}
-          <path d="M218 90 L258 55 L502 55 L462 90 Z" fill="#4ECFC0" stroke="#1A7A72" strokeWidth="2.5" />
-          {/* 3D right side face */}
-          <path d="M462 90 L502 55 L502 340 L462 365 Z" fill="#289A8E" stroke="#1A7A72" strokeWidth="2.5" />
+          {/* ====== LEGS ====== */}
+          <g ref={leftLegRef} style={{ transformOrigin: '190px 430px' }}>
+            {/* Left leg */}
+            <rect x="182" y="425" width="16" height="100" rx="8" fill="#7eb8b0" stroke="#4a8a82" strokeWidth="2" />
+            {/* Left foot */}
+            <ellipse cx="180" cy="525" rx="18" ry="8" fill="#7eb8b0" stroke="#4a8a82" strokeWidth="2" />
+          </g>
+          <g ref={rightLegRef} style={{ transformOrigin: '270px 430px' }}>
+            {/* Right leg */}
+            <rect x="262" y="425" width="16" height="100" rx="8" fill="#7eb8b0" stroke="#4a8a82" strokeWidth="2" />
+            {/* Right foot */}
+            <ellipse cx="260" cy="525" rx="18" ry="8" fill="#7eb8b0" stroke="#4a8a82" strokeWidth="2" />
+          </g>
 
-          {/* Body front */}
-          <rect x="218" y="90" width="244" height="275" rx="14" fill="#3DBDB0" stroke="#1A1A1A" strokeWidth="2.5" />
-
-          {/* Speaker holes on right side */}
-          {[0,1,2,3,4,5].map(i => (
-            <circle key={i} cx={472 + (i % 2) * 12} cy={85 + Math.floor(i / 2) * 12} r="4" fill="#1A6B65" />
-          ))}
-
-          {/* BMO text on right side */}
-          <text
-            x="492" y="200"
-            fontFamily="Arial Black, sans-serif"
-            fontSize="30"
-            fontWeight="900"
-            fill="#1A6B65"
-            textAnchor="middle"
-            transform="rotate(90,492,220)"
-            letterSpacing="4"
-          >BMO</text>
-
-          {/* Screen bezel */}
-          <rect x="234" y="108" width="200" height="152" rx="10" fill="#289A8E" stroke="#1A1A1A" strokeWidth="2" />
-          {/* Screen */}
-          <rect x="242" y="116" width="184" height="136" rx="7" fill="#C9EDD4" />
-          {/* Screen top reflection */}
-          <rect x="246" y="120" width="176" height="48" rx="5" fill="#D8F5DC" opacity={0.5} />
-
-          {/* Left eye */}
-          <circle ref={eyeLeftRef} cx="296" cy="185" r="11" fill="#1A1A1A" />
-          <circle cx="300" cy="181" r="4" fill="white" />
-
-          {/* Right eye */}
-          <circle ref={eyeRightRef} cx="372" cy="185" r="11" fill="#1A1A1A" />
-          <circle cx="376" cy="181" r="4" fill="white" />
-
-          {/* Mouth — open D-shaped smile */}
+          {/* ====== 3D BODY ====== */}
+          {/* Right side face (darker) */}
           <path
-            ref={mouthInnerRef}
-            d="M 262 215 Q 332 228 402 215 Q 332 248 262 215"
-            fill="#2D7A40"
+            d="M 340 80 L 400 55 L 400 405 L 340 430 Z"
+            fill="url(#bodySideGrad)"
+            stroke="#2a7a70"
+            strokeWidth="2.5"
           />
-          <path d="M 262 215 Q 332 228 402 215" fill="none" stroke="#1A1A1A" strokeWidth="2.5" strokeLinecap="round" />
-          <line x1="272" y1="230" x2="392" y2="230" stroke="white" strokeWidth="2" strokeLinecap="round" />
 
-          {/* Cartridge slot */}
-          <rect x="250" y="270" width="148" height="14" rx="7" fill="#1A6B65" opacity={0.7} />
-          <rect x="262" y="273" width="124" height="8" rx="4" fill="#1A6B65" opacity={0.5} />
+          {/* Top face */}
+          <path
+            d="M 110 80 L 170 55 L 400 55 L 340 80 Z"
+            fill="url(#bodyTopGrad)"
+            stroke="#2a7a70"
+            strokeWidth="2.5"
+          />
 
-          {/* D-pad — yellow cross */}
-          <rect x="248" y="300" width="48" height="16" rx="5" fill="#F5CE00" stroke="#C8A800" strokeWidth="1.5" />
-          <rect x="264" y="288" width="16" height="40" rx="5" fill="#F5CE00" stroke="#C8A800" strokeWidth="1.5" />
-          <circle cx="272" cy="308" r="6" fill="#E8BC00" />
+          {/* Front face (main) */}
+          <rect
+            x="110"
+            y="80"
+            width="230"
+            height="350"
+            fill="url(#bodyFrontGrad)"
+            stroke="#2a7a70"
+            strokeWidth="2.5"
+          />
 
-          {/* Blue circle button */}
-          <circle cx="370" cy="307" r="9" fill="#2255CC" stroke="#1A44BB" strokeWidth="1.5" />
-          <circle cx="367" cy="304" r="3" fill="#4488FF" opacity={0.5} />
+          {/* ====== SIDE PANEL DETAILS ====== */}
+          {/* BMO text on side */}
+          <text
+            x="370"
+            y="170"
+            fontFamily="'Arial Black', 'Impact', sans-serif"
+            fontSize="36"
+            fontWeight="900"
+            fill="#1a5c55"
+            textAnchor="middle"
+            transform="rotate(0, 370, 170)"
+            letterSpacing="3"
+            opacity="0.8"
+          >
+            B
+          </text>
+          <text
+            x="370"
+            y="220"
+            fontFamily="'Arial Black', 'Impact', sans-serif"
+            fontSize="36"
+            fontWeight="900"
+            fill="#1a5c55"
+            textAnchor="middle"
+            letterSpacing="3"
+            opacity="0.8"
+          >
+            M
+          </text>
+          <text
+            x="370"
+            y="270"
+            fontFamily="'Arial Black', 'Impact', sans-serif"
+            fontSize="36"
+            fontWeight="900"
+            fill="#1a5c55"
+            textAnchor="middle"
+            letterSpacing="3"
+            opacity="0.8"
+          >
+            O
+          </text>
 
-          {/* Teal triangle button — moved to right of blue */}
-          <polygon points="394,300 388,314 400,314" fill="#3DCCC0" stroke="#2AA99A" strokeWidth="1.5" />
+          {/* Speaker holes on side */}
+          <circle cx="367" cy="80" r="3.5" fill="#1a6b60" opacity="0.7" />
+          <circle cx="385" cy="80" r="3.5" fill="#1a6b60" opacity="0.7" />
+          <circle cx="375" cy="100" r="3.5" fill="#1a6b60" opacity="0.7" />
+          <circle cx="390" cy="100" r="3.5" fill="#1a6b60" opacity="0.7" />
+          <circle cx="360" cy="100" r="3.5" fill="#1a6b60" opacity="0.7" />
+          <circle cx="367" cy="120" r="3.5" fill="#1a6b60" opacity="0.7" />
+          <circle cx="385" cy="120" r="3.5" fill="#1a6b60" opacity="0.7" />
 
-          {/* Green circle button — bottom-right */}
-          <circle cx="370" cy="340" r="10" fill="#22BB44" stroke="#199933" strokeWidth="1.5" />
-          <circle cx="367" cy="337" r="3.5" fill="#55EE66" opacity={0.5} />
+          {/* ====== SCREEN ====== */}
+          {/* Screen bezel */}
+          <rect
+            x="128"
+            y="100"
+            width="198"
+            height="170"
+            rx="14"
+            fill="#2a9d8f"
+            stroke="#1a5c55"
+            strokeWidth="2"
+          />
+          {/* Screen inner with neon glow */}
+          <rect
+            x="138"
+            y="110"
+            width="178"
+            height="150"
+            rx="10"
+            fill="url(#screenGrad)"
+            stroke="#1a5c55"
+            strokeWidth="1.5"
+            filter="url(#screenNeonGlow)"
+          />
 
-          {/* Red circle button — dominant, bottom-center */}
-          <circle cx="332" cy="347" r="16" fill="#E02244" stroke="#BB1133" strokeWidth="2" />
-          <circle cx="327" cy="342" r="5" fill="#FF5566" opacity={0.55} />
+          {/* Screen reflection highlight */}
+          <path
+            d="M 145 116 Q 170 113, 210 116 Q 175 120, 145 116 Z"
+            fill="#FFFFFF"
+            opacity="0.25"
+            pointerEvents="none"
+          />
 
-        </g>{/* end animated body group */}
+          {/* ====== FACE (conditional: PC Desktop or normal face) ====== */}
+          {isListening ? (
+            <g id="pc-desktop">
+              {/* Desktop background - retro OS teal */}
+              <rect x="138" y="110" width="178" height="150" rx="10" fill="#008080" />
 
+              {/* Sound waveform visualizer in center */}
+              <g transform="translate(227, 165)">
+                {/* Waveform bars */}
+                <rect x="-30" y="-8" width="5" height="16" rx="2" fill="#33ff33" opacity="0.9">
+                  <animate attributeName="height" values="16;30;10;24;16" dur="0.6s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="-8;-15;-5;-12;-8" dur="0.6s" repeatCount="indefinite" />
+                </rect>
+                <rect x="-20" y="-12" width="5" height="24" rx="2" fill="#33ff33" opacity="0.9">
+                  <animate attributeName="height" values="24;10;28;14;24" dur="0.5s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="-12;-5;-14;-7;-12" dur="0.5s" repeatCount="indefinite" />
+                </rect>
+                <rect x="-10" y="-16" width="5" height="32" rx="2" fill="#33ff33" opacity="0.9">
+                  <animate attributeName="height" values="32;18;36;22;32" dur="0.45s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="-16;-9;-18;-11;-16" dur="0.45s" repeatCount="indefinite" />
+                </rect>
+                <rect x="0" y="-14" width="5" height="28" rx="2" fill="#33ff33" opacity="0.9">
+                  <animate attributeName="height" values="28;34;12;30;28" dur="0.55s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="-14;-17;-6;-15;-14" dur="0.55s" repeatCount="indefinite" />
+                </rect>
+                <rect x="10" y="-10" width="5" height="20" rx="2" fill="#33ff33" opacity="0.9">
+                  <animate attributeName="height" values="20;30;14;26;20" dur="0.5s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="-10;-15;-7;-13;-10" dur="0.5s" repeatCount="indefinite" />
+                </rect>
+                <rect x="20" y="-12" width="5" height="24" rx="2" fill="#33ff33" opacity="0.9">
+                  <animate attributeName="height" values="24;14;28;18;24" dur="0.6s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="-12;-7;-14;-9;-12" dur="0.6s" repeatCount="indefinite" />
+                </rect>
+                <rect x="30" y="-6" width="5" height="12" rx="2" fill="#33ff33" opacity="0.9">
+                  <animate attributeName="height" values="12;22;8;18;12" dur="0.5s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="-6;-11;-4;-9;-6" dur="0.5s" repeatCount="indefinite" />
+                </rect>
+              </g>
+
+              {/* Microphone icon */}
+              <g transform="translate(217, 200)">
+                <rect x="5" y="0" width="10" height="18" rx="5" fill="#ccc" stroke="#999" strokeWidth="1" />
+                <path d="M 2 14 Q 2 28 10 28 Q 18 28 18 14" fill="none" stroke="#ccc" strokeWidth="1.5" />
+                <line x1="10" y1="28" x2="10" y2="34" stroke="#ccc" strokeWidth="1.5" />
+                <line x1="5" y1="34" x2="15" y2="34" stroke="#ccc" strokeWidth="1.5" strokeLinecap="round" />
+              </g>
+
+              {/* LISTENING status label */}
+              <text
+                x="227"
+                y="248"
+                fontSize="9"
+                fontWeight="bold"
+                fill="#33ff33"
+                fontFamily="'Courier New', monospace"
+                textAnchor="middle"
+              >
+                <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite" />
+                LISTENING...
+              </text>
+            </g>
+          ) : (
+            <g>
+              <image
+                href={getFaceImage()}
+                x="138"
+                y="110"
+                width="178"
+                height="150"
+                clipPath="url(#screenClip)"
+                preserveAspectRatio="xMidYMid slice"
+              />
+
+              {/* Screen scanlines overlay (drawn on top of background, eyes, and mouth) */}
+              <rect
+                x="138"
+                y="110"
+                width="178"
+                height="150"
+                rx="10"
+                fill="url(#scanlinesPattern)"
+                pointerEvents="none"
+              />
+            </g>
+          )}
+
+          {/* ====== CONTROLS BELOW SCREEN ====== */}
+          {/* Floppy disk slot */}
+          <rect x="165" y="290" width="125" height="12" rx="6" fill="#1a6b60" stroke="#0f4a40" strokeWidth="1.5" />
+          <rect x="173" y="293" width="109" height="6" rx="3" fill="#0f4a40" />
+
+          {/* D-PAD (yellow cross) */}
+          <g>
+            {/* Horizontal bar */}
+            <rect x="132" y="330" width="52" height="18" rx="4" fill="#f5d020" stroke="#c4a515" strokeWidth="1.5" />
+            {/* Vertical bar */}
+            <rect x="149" y="316" width="18" height="48" rx="4" fill="#f5d020" stroke="#c4a515" strokeWidth="1.5" />
+            {/* Center circle */}
+            <circle cx="158" cy="339" r="5" fill="#dbb810" />
+          </g>
+
+          {/* Triangle button (cyan/teal) */}
+          <polygon
+            points="248,324 272,336 248,348"
+            fill="#40d9c0"
+            stroke="#20b0a0"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+
+          {/* Blue diamond / small button */}
+          <rect
+            x="290"
+            y="328"
+            width="14"
+            height="14"
+            rx="2"
+            fill="#4488EE"
+            stroke="#2266CC"
+            strokeWidth="1.5"
+            transform="rotate(45, 297, 335)"
+          />
+
+          {/* Two horizontal dash buttons */}
+          <rect x="137" y="375" width="24" height="6" rx="3" fill="#4488EE" stroke="#2266CC" strokeWidth="1" />
+          <rect x="137" y="388" width="24" height="6" rx="3" fill="#22aa44" stroke="#188832" strokeWidth="1" />
+
+          {/* Big pink/red circle button */}
+          <circle cx="280" cy="385" r="20" fill="#e84068" stroke="#c02850" strokeWidth="2.5" />
+          <circle cx="276" cy="381" r="7" fill="#ff7890" opacity="0.5" />
+
+          {/* ====== LEFT ARM ====== */}
+          <g ref={rightArmRef} style={{ transformOrigin: '370px 257px' }}>
+            <path
+              d="M 370 257 Q 390 300 400 360 Q 407 390 395 400"
+              fill="none"
+              stroke="#6aaa9e"
+              strokeWidth="14"
+              strokeLinecap="round"
+            />
+            <ellipse cx="393" cy="403" rx="14" ry="12" fill="#6aaa9e" stroke="#4a8a82" strokeWidth="2" />
+          </g>
+
+        </g>
       </svg>
 
       {hologramActive && (
@@ -165,7 +476,7 @@ const BMOAvatar = () => {
           <div className="hologram-content">
             <div className="hologram-finn" />
             <div className="hologram-jake" />
-            <p className="hologram-text">Finn &amp; Jake!</p>
+            <p className="hologram-text">Finn, Jake where are you guys?</p>
           </div>
         </div>
       )}

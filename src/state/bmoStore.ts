@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type BMOMood = 'idle' | 'bored' | 'happy' | 'sad' | 'excited';
+export type BMOMood = 'idle' | 'bored' | 'happy' | 'sad' | 'excited' | 'angry';
 
 interface Message {
   id: string;
