@@ -8,11 +8,6 @@
   50% { transform: scaleY(0.1); }
 }
 
-@keyframes antenna-glow {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
-}
-
 @keyframes hologram-flicker {
   0%, 100% { opacity: 0.7; }
   25% { opacity: 0.5; }
@@ -45,22 +40,6 @@
 
 .bmo-svg {
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
-}
-
-.bmo-antenna-light {
-  animation: antenna-glow 2s ease-in-out infinite;
-}
-
-.bmo-eye {
-  transition: r 0.2s ease;
-}
-
-.bmo-button {
-  transition: r 0.15s ease;
-}
-
-.bmo-button:hover {
-  r: 9;
 }
 
 .hologram-overlay {
@@ -166,20 +145,4 @@
   animation-delay: 0.4s;
 }
 
-.bmo-happy .bmo-body {
-  fill: #7DE0F5;
-  transition: fill 0.3s;
-}
 
-.bmo-sad .bmo-body {
-  fill: #5A9BB5;
-  transition: fill 0.3s;
-}
-
-.bmo-excited .bmo-body {
-  animation: float 0.5s ease-in-out infinite;
-}
-
-.bmo-bored .bmo-eye {
-  animation: blink 3s ease-in-out infinite;
-}
